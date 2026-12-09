@@ -1,4 +1,4 @@
-# 透明放大镜 AlphaKeep
+# 留白 AlphaKeep
 
 **中文** ｜ [English](#english)
 
@@ -23,16 +23,17 @@
 ## 三步开始
 
 ```text
-1. 双击  安装Python环境.bat      ← 只在新机器上需要做一次
-2. 双击  下载模型.bat            ← 约 6.5 GB，支持断点续传
-3. 双击  一键放大.bat            ← 浏览器自动打开，拖图，点「开始」
+1. 双击  1-安装Python环境.bat      ← 只在新机器上需要做一次
+2. 双击  2-下载模型.bat            ← 约 6.5 GB，支持断点续传
+3. 双击  3-一键放大.bat            ← 浏览器自动打开，拖图，点「开始」
 ```
 
 第 3 步会起一个本地网页界面（只监听 `127.0.0.1`），在里面可以：
 
+- **图像放大 / 图片压缩双模式**：放大出图后可直接切到「图片压缩」按目标体积智能压图（适配 B 站专栏等平台单图体积限制）
 - **拖图进虚线框** → 进入待处理列表，点「开始」才动手
 - 或者点 **「选择图片文件…」** → 弹 Windows 原生文件框，结果写到**原图旁边**
-- 调放大倍率 `x1`~`x4`、输出格式、显存模式
+- 调放大倍率 `x1`~`x4`、输出格式、显存模式，支持**亮色 / 暗色主题切换**与**原图/成品滑块对比**
 - 看实时进度、随时取消（一个瓦片内生效）
 - 所有选项会自动记住，下次打开还在
 
@@ -120,7 +121,7 @@ PNG / WebP 的 alpha 通道单独放大，最后合回 RGBA。
 | 显存 | 6 GB 起；8 GB 可处理大图 |
 | 内存 | 16 GB 建议（处理 1 亿像素的图时峰值约 12 GB） |
 | 硬盘 | 10 GB（权重 6.5 GB + 运行时） |
-| Python | **不用自己装**，`安装Python环境.bat` 会配好 |
+| Python | **不用自己装**，`1-安装Python环境.bat` 会配好 |
 
 ---
 
@@ -129,7 +130,7 @@ PNG / WebP 的 alpha 通道单独放大，最后合回 RGBA。
 权重约 **6.5 GB**，**不包含在本仓库中**，需要自己下载：
 
 ```powershell
-双击 下载模型.bat
+双击 2-下载模型.bat
 # 或者
 python scripts/download_weights.py
 ```
@@ -144,13 +145,13 @@ python scripts/download_weights.py
 想走 Hugging Face：
 
 ```powershell
-下载模型.bat --mirror hf
+2-下载模型.bat --mirror hf
 ```
 
 只校验不下载：
 
 ```powershell
-下载模型.bat --check
+2-下载模型.bat --check
 ```
 
 ---
@@ -160,11 +161,11 @@ python scripts/download_weights.py
 不想用界面也可以：
 
 ```powershell
-一键放大.bat                 # 处理 vosr2_input，x4
-一键放大.bat -u 2            # 2 倍
-一键放大.bat -f webp         # 输出 WebP
-一键放大.bat --list          # 干跑，只列出会处理哪些图
-一键放大.bat --help          # 全部参数
+3-一键放大.bat                 # 处理 vosr2_input，x4
+3-一键放大.bat -u 2            # 2 倍
+3-一键放大.bat -f webp         # 输出 WebP
+3-一键放大.bat --list          # 干跑，只列出会处理哪些图
+3-一键放大.bat --help          # 全部参数
 ```
 
 ---
@@ -175,7 +176,7 @@ python scripts/download_weights.py
 - 是**生成式**放大，会重绘细节，**不是无损放大**
 - 处理 1 亿像素的图需要 16 GB 内存，内存不足会失败
 - 首次运行要加载 5 GB 权重，约 10 秒（之后每批重新加载）
-- B 站专栏等平台对单图有体积上限，出图后可能需要二次压缩
+- B 站专栏等平台对单图有体积上限，放大后可直接使用界面内置的「图片压缩」功能按目标体积压缩
 
 ---
 
@@ -183,7 +184,7 @@ python scripts/download_weights.py
 
 **双击没反应 / 闪一下就没了**
 
-没找到 Python。窗口里会有提示，检查是不是放在了一个没装 Python 的目录，或者先跑 `安装Python环境.bat`。
+没找到 Python。窗口里会有提示，检查是不是放在了一个没装 Python 的目录，或者先跑 `1-安装Python环境.bat`。
 
 **报显存不足**
 
@@ -228,11 +229,11 @@ python scripts/download_weights.py
 
 ## English
 
-**English** ｜ [中文](#透明放大镜-alphakeep)
+**English** ｜ [中文](#留白-alphakeep)
 
-### AlphaKeep — a transparent-image upscaler for Windows
+### AlphaKeep (留白) — a transparent-image upscaler for Windows
 
-One-click AI upscaling for **transparent** PNG / WebP art. Powered by VOSR 2.0.
+One-click AI upscaling & smart compression for **transparent** PNG / WebP art. Powered by VOSR 2.0.
 
 > You have dozens of character portraits with transparent backgrounds and want them
 > 4× larger. You find Real-ESRGAN, install conda, fight with CUDA, type a wall of
@@ -243,19 +244,20 @@ This project compresses that whole process into three steps.
 ### Quick start
 
 ```text
-1. Double-click  安装Python环境.bat   (install Python — only needed once, on a new machine)
-2. Double-click  下载模型.bat         (download weights, ~6.5 GB, resumable)
-3. Double-click  一键放大.bat         (opens a local browser UI)
+1. Double-click  1-安装Python环境.bat   (install Python — only needed once, on a new machine)
+2. Double-click  2-下载模型.bat         (download weights, ~6.5 GB, resumable)
+3. Double-click  3-一键放大.bat         (opens a local browser UI)
 ```
 
 > The `.bat` filenames are in Chinese — keep them as-is, they are the actual file names.
 
 Step 3 starts a local web UI bound to `127.0.0.1` only. In it you can:
 
+- **Upscale & Smart Compress modes** — upscale transparent art and optionally compress to a target file size
 - **Drag images onto the dashed box** — they queue up; nothing runs until you click Start
 - Or click **"选择图片文件…"** to open a native Windows file picker; results are written
   **next to each source image**
-- Pick scale (`x1`–`x4`), output format, and VRAM mode
+- Pick scale (`x1`–`x4`), output format, VRAM mode, light/dark theme, and interactive before/after slider
 - Watch live progress and cancel at any time (within one tile)
 - Every setting is remembered for next time
 
@@ -316,16 +318,16 @@ PNG and WebP keep transparency. JPEG cannot, so transparent areas are flattened 
 | VRAM | 6 GB minimum; 8 GB handles large images |
 | RAM | 16 GB recommended (~12 GB peak on 100-megapixel images) |
 | Disk | 10 GB (6.5 GB of weights plus the runtime) |
-| Python | **Not required separately** — `安装Python环境.bat` sets it up |
+| Python | **Not required separately** — `1-安装Python环境.bat` sets it up |
 
 ### Model weights
 
 About **6.5 GB**, **not bundled with this repository**:
 
 ```powershell
-下载模型.bat                    # from ModelScope (fast in mainland China)
-下载模型.bat --mirror hf        # from Hugging Face instead
-下载模型.bat --check            # verify what is already downloaded
+2-下载模型.bat                    # from ModelScope (fast in mainland China)
+2-下载模型.bat --mirror hf        # from Hugging Face instead
+2-下载模型.bat --check            # verify what is already downloaded
 ```
 
 The downloader supports resuming, verifies SHA256 for each file, and skips files that are
@@ -337,12 +339,12 @@ already complete.
 - **Generative** upscaling — it redraws detail, it is **not** lossless
 - 100-megapixel images need 16 GB of RAM
 - Loading the 5 GB of weights takes ~10 seconds per run
-- Platforms like Bilibili impose per-image size limits, so you may need to compress outputs
+- Platforms like Bilibili impose per-image size limits — you can use the built-in **Image Compress** tab right after upscaling
 
 ### FAQ
 
 **Nothing happens when I double-click.** No Python was found. Check the message printed in
-the window, or run `安装Python环境.bat` first.
+the window, or run `1-安装Python环境.bat` first.
 
 **Out of VRAM.** It downgrades automatically. If all four tiers fail, close other GPU-heavy
 apps (browser hardware acceleration, games, screen recorders), or drop to `x2`.

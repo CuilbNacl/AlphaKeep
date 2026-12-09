@@ -160,6 +160,7 @@ from safetensors import safe_open
 
 __all__ = [
     "upscale_batch",
+    "upscale_pil",
     "load_pipeline",
     "autodetect_models_root",
     "VOSR2Pipeline",
@@ -1709,32 +1710,41 @@ def _run_tiled_single(model, resized01: torch.Tensor, seed: int, tile_size: int,
                                 lq_latent.dtype, noise_scale).unsqueeze(0)
         z = noise
 
-        # Compute each tile's DINOv2 conditioning and consume it immediately.
-        # The previous two-pass form cached every tile's vision features in
-        # `tile_venc`, which is ~3 MB per tile: 1.45 GB on a 8432x8432 output
-        # (482 tiles) and ~2 GB at 10240x10240.  Nothing needs them later, so
-        # the cache only burns VRAM.
+        # Compute DINOv2 conditioning and DiT velocity in small chunks (16 tiles
+        # at a time), storing each chunk's vision features on CPU (~48 MB max).
+        # This bounds host RAM while avoiding DINOv2 <-> DiT GPU thrashing on
+        # tight-VRAM cards (where interleaving 1-by-1 would evict the 2.8 GB
+        # DiT on every single tile).
         u_acc = torch.zeros_like(lq_latent)
         w_acc = torch.zeros_like(lq_latent)
+        coords = [(hi, wi) for hi in h_pos for wi in w_pos]
+        chunk_size = 16
         k = 0
-        for hi in h_pos:
-            for wi in w_pos:
+        for c0 in range(0, n_tiles, chunk_size):
+            batch_coords = coords[c0:c0 + chunk_size]
+            chunk_vencs = []
+            for hi, wi in batch_coords:
                 ph_s, pw_s = hi * AE_FACTOR, wi * AE_FACTOR
                 ph_e = min((hi + lt_size) * AE_FACTOR, padded01.shape[2])
                 pw_e = min((wi + lt_size) * AE_FACTOR, padded01.shape[3])
                 venc = model.vision_features(padded01[:, :, ph_s:ph_e, pw_s:pw_e])
+                chunk_vencs.append([f.cpu() for f in venc])
+                del venc
 
+            for (hi, wi), venc_cpu in zip(batch_coords, chunk_vencs):
                 he, we = hi + lt_size, wi + lt_size
                 inp = torch.cat([lq_latent[:, :, hi:he, wi:we], z[:, :, hi:he, wi:we]], dim=1)
-                u_tile = model.dit_velocity(inp, 1.0, 0.0, venc)
-                del venc
+                u_tile = model.dit_velocity(inp, 1.0, 0.0, venc_cpu)
+                del inp
 
                 u_acc[:, :, hi:he, wi:we] += u_tile * g_weight
                 w_acc[:, :, hi:he, wi:we] += g_weight
+                del u_tile
                 k += 1
                 _emit_progress("dit", k, n_tiles)
                 if pbar is not None:
                     pbar.update_absolute(pbar.current + 1)
+            del chunk_vencs
 
         sr_latent = z - u_acc / w_acc
         del z, u_acc, w_acc
@@ -2264,7 +2274,7 @@ def load_pipeline(models_root=None, dtype="auto", *, offload_mode="auto",
         # and stay ~9 GB resident (fatal on a 16 GB machine).
         _prev_dtype = torch.get_default_dtype()
         torch.set_default_dtype(
-            torch.bfloat16 if compute_dtype == torch.bfloat16 else _prev_dtype)
+            compute_dtype if compute_dtype in (torch.bfloat16, torch.float16) else _prev_dtype)
         try:
             dit = LightningDiT(
                 input_size=args["resolution"] // 8,
@@ -2393,6 +2403,53 @@ def _list_input_images(in_dir: Path) -> list:
         if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES:
             out.append(p)
     return out
+
+
+def upscale_pil(img, *, upscale=4, tile_size=512, tile_overlap=64,
+                vae_tile_size=1024, vae_tile_overlap=128, seed=42,
+                color_alignment="wavelet", dtype="auto", models_root=None,
+                noise_scale=0.0, offload_mode="auto",
+                vram_budget_bytes=None, pipeline=None, progress=None):
+    """Upscale a single PIL Image in memory and return an RGB PIL Image.
+
+    Skips all intermediate disk PNG encode/decode round-trips used by
+    :func:`upscale_batch`.  ``progress`` exceptions other than
+    ``KeyboardInterrupt`` are swallowed; ``KeyboardInterrupt`` propagates so
+    callers can cancel mid-inference.
+    """
+    def _progress(stage, done, total):
+        if progress is not None:
+            try:
+                progress(stage, int(done), int(total))
+            except Exception:
+                log.debug("progress callback raised", exc_info=True)
+
+    color_alignment = {"nofix": "none", "no_fix": "none", "": "none"}.get(
+        str(color_alignment).lower(), color_alignment
+    )
+
+    if pipeline is None:
+        _progress("load", 0, 1)
+        pipeline = load_pipeline(models_root=models_root, dtype=dtype,
+                                 offload_mode=offload_mode,
+                                 vram_budget_bytes=vram_budget_bytes)
+        _progress("load", 1, 1)
+
+    rgb = img if getattr(img, "mode", None) == "RGB" else img.convert("RGB")
+    bhwc = _pil_to_bhwc01(rgb)
+    out_bhwc = None
+    set_progress_hook(_progress)
+    try:
+        with torch.inference_mode():
+            out_bhwc = run_vosr2(
+                pipeline.model, bhwc, upscale, seed, color_alignment,
+                tile_size, tile_overlap, vae_tile_size, vae_tile_overlap,
+                noise_scale=noise_scale,
+            )
+        return _bhwc01_to_pil(out_bhwc)
+    finally:
+        set_progress_hook(None)
+        del out_bhwc, bhwc
 
 
 def upscale_batch(in_dir, out_dir, *, upscale=4, tile_size=512, tile_overlap=64,

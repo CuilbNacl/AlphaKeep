@@ -90,7 +90,7 @@ H = MARGIN * 2 + TITLE_H + LABEL_H + PANEL + NOTE_H
 fig = Image.new("RGB", (W, H), BG)
 d = ImageDraw.Draw(fig)
 d.text((MARGIN, MARGIN + 2),
-       "透明放大镜 AlphaKeep —— 4 倍放大，透明通道完整保留",
+       "留白 AlphaKeep —— 4 倍放大，透明通道完整保留",
        font=font(22, True), fill=FG)
 
 y = MARGIN + TITLE_H

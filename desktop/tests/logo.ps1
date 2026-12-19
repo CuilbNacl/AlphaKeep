@@ -1,0 +1,22 @@
+Add-Type -AssemblyName System.Drawing
+$img=[System.Drawing.Bitmap]::new(256,256)
+$g=[System.Drawing.Graphics]::FromImage($img)
+$g.SmoothingMode='AntiAlias'
+$bg=[System.Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#122436'))
+$ink=[System.Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#40D6B3'))
+$g.FillRectangle($bg,32,0,192,256)
+$g.FillRectangle($bg,0,32,256,192)
+foreach($x in 0,192){foreach($y in 0,192){$g.FillEllipse($bg,$x,$y,64,64)}}
+$g.FillPolygon($ink,[Drawing.Point[]]@('40,191','114,54','148,54','73,191'))
+$g.FillPolygon([Drawing.Brushes]::White,[Drawing.Point[]]@('147,87','207,191','170,191','129,120'))
+$g.FillEllipse($ink,99,157,34,34)
+$ms=[IO.MemoryStream]::new()
+$img.Save($ms,[Drawing.Imaging.ImageFormat]::Png)
+$writer=[IO.BinaryWriter]::new([IO.File]::Create((Join-Path $PSScriptRoot '..\src\icon.ico')))
+$writer.Write([byte[]](0,0,1,0,1,0,0,0,0,0,1,0,32,0))
+$writer.Write([int]$ms.Length)
+$writer.Write([int]22)
+$writer.Write($ms.ToArray())
+$writer.Dispose()
+$g.Dispose()
+$img.Dispose()

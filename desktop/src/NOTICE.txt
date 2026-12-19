@@ -1,0 +1,10 @@
+AlphaKeep / 留白 2.0.3 - Local development build
+https://github.com/CuilbNacl/AlphaKeep
+Source and attribution for VOSR2: engine/vosr2_standalone.py
+https://github.com/ylchen333/ComfyUI-VOSR2
+https://modelscope.cn/models/LULALULALU/VOSR_CKPT
+https://huggingface.co/CSWRY/VOSR
+The installer contains the Microsoft .NET desktop runtime and the application.
+Python, PyTorch, dependencies and model files are downloaded separately. Their original license notices are preserved in their respective packages.
+This build is for local testing. No online update service is enabled.
+

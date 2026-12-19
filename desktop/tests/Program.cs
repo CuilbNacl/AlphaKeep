@@ -1,0 +1,42 @@
+global using System.Windows;
+global using System.Windows.Controls;
+global using System.Text.Json.Nodes;
+using AlphaKeep;
+var pkg=new Packages{Report=(s,v)=>Console.WriteLine(s)};
+if(args[0]=="cleanup"){
+ var dir=Directory.CreateTempSubdirectory("cleanup202-").FullName;
+ var home=Maintenance.Home=Path.Combine(dir,"home");
+ void Check(bool ok,string name){if(!ok)throw new Exception(name);Console.WriteLine("PASS "+name);}
+ var source=Path.GetFullPath(args[1]);
+ var cache=Directory.CreateDirectory(Path.Combine(dir,"packages")).FullName;
+ foreach(var part in Packages.List("cpu"))File.Copy(Path.Combine(source,"packages",part.name),Path.Combine(cache,part.name));
+ pkg.Register=Maintenance.Track;
+ var runtime=await pkg.Install(dir,"cpu");
+ Check(runtime==await pkg.Install(dir,"cpu"),"reuse verified runtime");
+ Directory.Move(cache,Path.Combine(dir,"saved"));
+ var mod=Path.Combine(runtime,"python311._pth");
+ File.AppendAllText(mod,"# modified");
+ var extra=Path.Combine(runtime,"user.txt");File.WriteAllText(extra,"keep");
+ var models=Directory.CreateDirectory(Path.Combine(dir,"models")).FullName;
+ var p=Packages.List("models")[0];var file=Path.Combine(models,p.name);
+ Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+ File.Copy(Path.Combine(source,"models",p.name),file+".part");
+ using var cancel=new CancellationTokenSource();
+ pkg.Token=cancel.Token;pkg.Report=(s,v)=>{if(File.Exists(file))cancel.Cancel();};
+ try{await pkg.Download("models",models);}catch(OperationCanceledException){}
+ Check(File.Exists(file)&&Maintenance.Owns(models),"interrupted model ownership");
+ var second=Packages.List("models")[1];
+ var tmp=Path.Combine(models,second.name)+".part";Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
+ Maintenance.Track(models,"model:"+second.name);File.WriteAllText(tmp,"partial");
+ Check(Packages.Required(p,100,true)==p.size-100&&Packages.Required(p,100,false)==p.size&&Packages.Required(p,p.size,true)==p.size,"disk resume");
+ var folder=Directory.CreateDirectory(Path.Combine(home,"cache","pair-123")).FullName;
+ File.WriteAllText(Path.Combine(folder,"full-0.png"),"x");
+ File.WriteAllText(Path.Combine(home,"history.db-wal"),"x");
+ File.WriteAllText(Path.Combine(home,"settings.json"),"x");
+ var report=Maintenance.Clean(true,true,true);
+ Check(!Directory.Exists(home)&&!Directory.Exists(models),"partial and cache cleanup");
+ Check(!File.Exists(Path.Combine(runtime,"python.exe"))&&File.Exists(mod)&&File.Exists(extra)&&report!="","offline uninstall and user data protection");
+ Check(Directory.EnumerateFiles(runtime,"*",SearchOption.AllDirectories).Count()==2,"runtime inventory");
+}else if(args[0]=="verify") await pkg.Download("models",args[1],true);
+else if(args[0]=="models")await pkg.Download("models",args[1]);
+else Console.WriteLine(await pkg.Install(args[1],args[0]));

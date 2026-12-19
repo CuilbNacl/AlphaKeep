@@ -1,5 +1,13 @@
 # 留白 AlphaKeep
 
+## Windows 桌面版 2.0.3
+
+[下载 x64 安装包](https://github.com/CuilbNacl/AlphaKeep/releases/download/v2.0.3/AlphaKeep-2.0.3-Setup-x64.exe) · [安装与构建说明](desktop/README.md) · [SHA-256 校验清单](SHA256SUMS.txt)
+
+桌面版支持透明图像放大、批量压缩、成品分屏预览和深浅主题。安装后，在「组件管理」下载运行环境和模型，或导入已有组件。下文保留了 1.x BAT 版的说明。
+
+![AlphaKeep 桌面版深色设置界面](docs/desktop-dark.png)
+
 **中文** ｜ [English](#english)
 
 ![platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue)

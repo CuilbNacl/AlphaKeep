@@ -1,0 +1,82 @@
+<Application x:Class="AlphaKeep.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Application.Resources>
+<SolidColorBrush x:Key="Canvas" Color="#F2F5F8"/>
+<SolidColorBrush x:Key="Paper" Color="White"/>
+<SolidColorBrush x:Key="Ink" Color="#192A3A"/>
+<SolidColorBrush x:Key="Dim" Color="#5A6E81"/>
+<SolidColorBrush x:Key="Stroke" Color="#DCE4EB"/>
+<SolidColorBrush x:Key="Teal" Color="#06796B"/>
+<Style TargetType="Window">
+ <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+ <Setter Property="FontSize" Value="14"/>
+ <Setter Property="Background" Value="{DynamicResource Canvas}"/>
+ <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+ <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+</Style>
+<Style TargetType="Button">
+ <Setter Property="Background" Value="{DynamicResource Canvas}"/>
+ <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+ <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+ <Setter Property="Padding" Value="14,8"/>
+ <Setter Property="Margin" Value="0,4,8,4"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Border x:Name="body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
+    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="body" Property="BorderBrush" Value="#0FC0AB"/><Setter TargetName="body" Property="Opacity" Value="0.86"/></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="body" Property="Opacity" Value="0.68"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="body" Property="Opacity" Value="0.46"/></Trigger>
+   </ControlTemplate.Triggers>
+ </ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="TextBox">
+ <Setter Property="Background" Value="{DynamicResource Canvas}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+ <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/><Setter Property="Padding" Value="9,6"/>
+ <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Margin" Value="0,4,8,4"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+  <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6"><ScrollViewer x:Name="PART_ContentHost"/></Border>
+ </ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="CheckBox">
+ <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Margin" Value="0,6,18,6"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+ <Grid Background="Transparent" MinHeight="26"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+ <Border x:Name="mark" Width="18" Height="18" CornerRadius="4" Background="{DynamicResource Canvas}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+ <Path x:Name="tick" Visibility="Hidden" Data="M 3,8 L 7,12 L 14,4" Stroke="{DynamicResource Paper}" StrokeThickness="2" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
+ <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0" RecognizesAccessKey="True"/></Grid>
+ <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="mark" Property="Background" Value="{DynamicResource Teal}"/><Setter TargetName="tick" Property="Visibility" Value="Visible"/></Trigger>
+ <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="mark" Property="BorderBrush" Value="{DynamicResource Teal}"/></Trigger>
+ <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="mark" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
+ <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="ComboBoxItem">
+ <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+ <Border x:Name="item" Background="{DynamicResource Paper}" Padding="10,7"><ContentPresenter/></Border>
+ <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{DynamicResource Teal}"/></Trigger>
+ <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="{DynamicResource Canvas}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="ComboBox"><Setter Property="MinWidth" Value="110"/><Setter Property="MinHeight" Value="32"/><Setter Property="Margin" Value="0,4,8,4"/><Setter Property="MaxDropDownHeight" Value="360"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+ <Grid><ToggleButton x:Name="toggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
+ <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="field" Background="{DynamicResource Canvas}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="4"/>
+ <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="field" Property="BorderBrush" Value="{DynamicResource Teal}"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="field" Property="BorderBrush" Value="{DynamicResource Teal}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
+ <ContentPresenter IsHitTestVisible="False" Margin="10,5,30,5" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+ <Path IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0" Data="M 0,0 L 4,4 L 8,0" Stroke="{DynamicResource Dim}" StrokeThickness="1.5"/>
+ <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
+ <Border MinWidth="{Binding ActualWidth,ElementName=toggle}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,2" Padding="2" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="4">
+ <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer></Border></Popup></Grid>
+ <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="Expander"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+<Style TargetType="ProgressBar"><Setter Property="Background" Value="{DynamicResource Stroke}"/><Setter Property="Foreground" Value="{DynamicResource Teal}"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
+ <Grid x:Name="PART_Track" ClipToBounds="True"><Border Background="{TemplateBinding Background}" CornerRadius="3"/>
+ <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="3"/>
+ <Border x:Name="pulse" Visibility="Collapsed" Background="{TemplateBinding Foreground}" CornerRadius="3"/></Grid>
+ <ControlTemplate.Triggers><Trigger Property="IsIndeterminate" Value="True"><Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/><Setter TargetName="pulse" Property="Visibility" Value="Visible"/>
+ <Trigger.EnterActions><BeginStoryboard x:Name="animate"><Storyboard><DoubleAnimation Storyboard.TargetName="pulse" Storyboard.TargetProperty="Opacity" From=".12" To=".85" Duration="0:0:0.75" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+ <Trigger.ExitActions><RemoveStoryboard BeginStoryboardName="animate"/></Trigger.ExitActions></Trigger></ControlTemplate.Triggers>
+ </ControlTemplate></Setter.Value></Setter></Style>
+</Application.Resources></Application>

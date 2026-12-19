@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Qwen-Image-vae-2d/config.json",
+    "size": 754,
+    "hash": "86b0706a47e95dc7e469e7895ef1d43a062b2104d0d5fe16c421a5df5d9fd142",
+    "urls": [
+      "https://modelscope.cn/api/v1/models/LULALULALU/VOSR_CKPT/repo?Revision=master&FilePath=Qwen-Image-vae-2d/config.json",
+      "https://huggingface.co/CSWRY/VOSR/resolve/main/Qwen-Image-vae-2d/config.json?download=true"
+    ]
+  },
+  {
+    "name": "Qwen-Image-vae-2d/diffusion_pytorch_model.safetensors",
+    "size": 178418892,
+    "hash": "1dd2c67f3f29734d48709513ed181d4f351966d76ba95f77a5cff8e1daf547fa",
+    "urls": [
+      "https://modelscope.cn/api/v1/models/LULALULALU/VOSR_CKPT/repo?Revision=master&FilePath=Qwen-Image-vae-2d/diffusion_pytorch_model.safetensors",
+      "https://huggingface.co/CSWRY/VOSR/resolve/main/Qwen-Image-vae-2d/diffusion_pytorch_model.safetensors?download=true"
+    ]
+  },
+  {
+    "name": "VOSR2/args.json",
+    "size": 816,
+    "hash": "63b2f423eafae1f684ca860eb8fd0e81aa5fac858397f783d8f337871241c281",
+    "urls": [
+      "https://modelscope.cn/api/v1/models/LULALULALU/VOSR_CKPT/repo?Revision=master&FilePath=VOSR2/args.json",
+      "https://huggingface.co/CSWRY/VOSR/resolve/main/VOSR2/args.json?download=true"
+    ]
+  },
+  {
+    "name": "VOSR2/checkpoints/ema_model.safetensors",
+    "size": 5576385424,
+    "hash": "bdcaa81e4c675b6074de643e27daafe73eb8125d4d0264d1bf30a004e9644b71",
+    "urls": [
+      "https://modelscope.cn/api/v1/models/LULALULALU/VOSR_CKPT/repo?Revision=master&FilePath=VOSR2/checkpoints/ema_model.safetensors",
+      "https://huggingface.co/CSWRY/VOSR/resolve/main/VOSR2/checkpoints/ema_model.safetensors?download=true"
+    ]
+  },
+  {
+    "name": "torch_cache/checkpoints/dinov2_vitl14_pretrain.pth",
+    "size": 1217586395,
+    "hash": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+    "urls": [
+      "https://modelscope.cn/api/v1/models/LULALULALU/VOSR_CKPT/repo?Revision=master&FilePath=torch_cache/checkpoints/dinov2_vitl14_pretrain.pth",
+      "https://huggingface.co/CSWRY/VOSR/resolve/main/torch_cache/checkpoints/dinov2_vitl14_pretrain.pth?download=true"
+    ]
+  }
+]

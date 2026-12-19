@@ -244,3 +244,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+/desktop/data/
+/desktop/tools/
+/desktop/**/bin/
+/desktop/**/obj/

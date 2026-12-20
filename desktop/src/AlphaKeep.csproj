@@ -7,13 +7,13 @@
   <RuntimeFrameworkVersion>8.0.12</RuntimeFrameworkVersion>
   <SelfContained>true</SelfContained>
   <NuGetAudit>false</NuGetAudit>
-  <Version>2.0.3</Version><Company>AlphaKeep</Company>
+  <Version>2.0.4</Version><Company>AlphaKeep</Company>
   <Nullable>enable</Nullable>
   <ApplicationIcon>icon.ico</ApplicationIcon>
   <DebugType>none</DebugType>
  </PropertyGroup>
  <ItemGroup>
-  <Content Include="engine\*.py;*.json;*.inventory.gz;icon.ico;NOTICE.txt;LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>
+  <Content Include="engine\**\*.py;*.json;*.inventory.gz;icon.ico;NOTICE.txt;LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>
  </ItemGroup>
 </Project>
 

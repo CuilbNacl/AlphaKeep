@@ -200,6 +200,7 @@ def named_output(p, cfg):
     stem = re.sub(r"\{(\w+)\}",lambda m:fields[m[1]],template)
     if not stem.strip(" .") or stem.endswith((" ",".")) or Path(stem).is_reserved():
         raise ValueError("命名规则生成了无效文件名")
+    if cfg.get("backend")=="dat2": stem += "_DAT2"
     return stem + out_ext_for(cfg,p)
 
 
@@ -763,6 +764,12 @@ def save_final_im(rgb_im: Image.Image, alpha_im, dst: Path, meta: dict,
 def infer_one_pil(rgb_im: Image.Image, cfg: dict, pipeline, models_root: Path,
                   progress_cb, log_fn, checkpoint_cb=None) -> Image.Image:
     """在内存中对单张 RGB 图执行 VOSR2 推理，显存不足时自动降档重试。"""
+    if cfg.get("backend")=="realesrgan":
+        from realesrgan_backend import upscale
+        return upscale(rgb_im,pipeline,progress_cb,checkpoint_cb)
+    if cfg.get("backend")=="dat2":
+        from dat_backend import upscale
+        return upscale(rgb_im,pipeline,progress_cb,checkpoint_cb)
     ladder = [(cfg["tile_size"],cfg["vae_tile"])]
     if cfg.get("oom_retry",True):
         for ts,vt in ((384,512),(256,384),(192,256)):
@@ -1084,6 +1091,7 @@ def preview_parameters(cfg):
         values["crop_margin"] = cfg.get("crop_margin", EXTRAS["crop_margin"])
     values["fixed_compression_size"] = (values["size_mode"] != "scale" or
         any(token in cfg.get("template", "") for token in ("{w}", "{h}")))
+    values["backend"]=cfg.get("backend","vosr2")
     values["models"] = cfg.get("_preview_models")
     return values
 
@@ -1435,7 +1443,13 @@ def gui_worker(cfg: dict, folder: Path, out_root: Path, models_root: Path,
     res = {"ok": 0, "skip": 0, "failed": 0, "cancelled": False, "error": ""}
     try:
         cache = Path(cfg["_cache"])
-        if cfg.get("preview"):
+        if cfg.get("backend")=="dat2":
+            from dat_backend import WEIGHTS
+            models_root=models_root
+        if cfg.get("preview") and cfg.get("backend")=="dat2":
+            from dat_backend import SHA
+            cfg["_preview_models"] = [str(models_root.resolve()), SHA]
+        elif cfg.get("preview"):
             files = [models_root.joinpath(*parts) for parts in REQUIRED_REL]
             cfg["_preview_models"] = [str(models_root.resolve()), [
                 [st.st_size, st.st_mtime_ns] if path.is_file() and (st := path.stat()) else None
@@ -1543,7 +1557,13 @@ def gui_worker(cfg: dict, folder: Path, out_root: Path, models_root: Path,
             if _CACHED_PIPE["pipeline"] is not None:
                 _CACHED_PIPE["pipeline"] = None
             gui.log("载入模型…")
-            pipeline = V.load_pipeline(models_root=str(models_root), dtype=cfg["dtype"])
+            if cfg.get("backend")=="realesrgan":
+                from realesrgan_backend import load
+                pipeline=load(models_root)
+            elif cfg.get("backend")=="dat2":
+                from dat_backend import load
+                pipeline=load(models_root)
+            else: pipeline = V.load_pipeline(models_root=str(models_root), dtype=cfg["dtype"])
             gui.progress("load", 1, 1)
             gui.log("模型就绪")
 
@@ -1873,10 +1893,12 @@ def gui_compress_worker(ccfg: dict, in_dir: Path, out_root: Path,
 base=CFG
 def resolve(data: dict) -> dict:
     c = dict(base)
+    c["backend"]=data.get("backend","vosr2")
     try:
         c["upscale"] = max(1, min(4, int(data.get("upscale") or 4)))
     except Exception:
         c["upscale"] = 4
+    if c["backend"]=="dat2": c["upscale"]=4
     lv = str(data.get("low_vram") or "auto")
     if lv == "off":
         # 手动：直接用用户选的 DiT / VAE 分块

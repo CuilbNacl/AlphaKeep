@@ -111,7 +111,7 @@ public partial class Studio:Window {
     Directory.CreateDirectory(home);
     var storage=Path.Combine(home,"data");
     var defaults=new { @in=Path.Combine(storage,"input"),@out=Path.Combine(storage,"output"),c_in=Path.Combine(storage,"output"),c_out=Path.Combine(storage,"compressed"),storage,
-      runtime="",models="",upscale=4,low_vram="auto",dit=512,vae=1024,fmt="png",preview=true,clean=true,force=false,keep_loaded=false,align="wavelet",quality=95,mask_blur=0.0,mask_erode=0,max_mb=0.0,c_max_mb=20.0,c_fmt="png",c_keep_alpha=true,c_bg="white",c_qmin=60,theme="light",oom_retry=true,crop_alpha=false,crop_margin=32,recursive=false,c_recursive=false,monitor=false,size_mode="scale",width=2048,height=2048,long_edge=4096,template="{name}_x{scale}",avoid=false,c_avoid=false,flavor=File.Exists(Path.Combine(Environment.SystemDirectory,"nvidia-smi.exe"))?"cu128":"cpu",source="auto",autostart=true};
+      backend="vosr2",runtime="",models="",upscale=4,low_vram="auto",dit=512,vae=1024,fmt="png",preview=true,clean=true,force=false,keep_loaded=false,align="wavelet",quality=95,mask_blur=0.0,mask_erode=0,max_mb=0.0,c_max_mb=20.0,c_fmt="png",c_keep_alpha=true,c_bg="white",c_qmin=60,theme="light",oom_retry=true,crop_alpha=false,crop_margin=32,recursive=false,c_recursive=false,monitor=false,size_mode="scale",width=2048,height=2048,long_edge=4096,template="{name}_x{scale}",avoid=false,c_avoid=false,flavor=File.Exists(Path.Combine(Environment.SystemDirectory,"nvidia-smi.exe"))?"cu128":"cpu",source="auto",autostart=true};
     settings=(JsonObject)JsonSerializer.SerializeToNode(defaults)!;
     settings["prefetch"]=true;settings["keep_temp"]=false;
     if(File.Exists(Config))try{foreach(var entry in JsonNode.Parse(File.ReadAllText(Config))!.AsObject())if(settings.ContainsKey(entry.Key))settings[entry.Key]=entry.Value?.DeepClone();}catch{}
@@ -197,7 +197,7 @@ public partial class Studio:Window {
    if(index==3)Manager();
    if(index==4)Fill(content,Card("设备",Text(device==""?"连接推理引擎后查看设备":device,18,true),Check("monitor","在工作区显示实时资源"),meter,Text("每两秒刷新整机显存和物理内存占用。",13)));
    if(index==5)Preferences();
-   if(index==6)Fill(content,Card("AlphaKeep   /   留白",Text("2.0.3   ·   Windows x64 本地版",17,true),Text("透明素材超分辨率与批量压缩。图像在本机处理，连接公开下载源时只请求组件文件。",14),Row(Btn("许可与来源",()=>Open(Path.Combine(Packages.Bin,"NOTICE.txt"))),Btn("检查本地安装包",LocalUpdate))));
+   if(index==6)Fill(content,Card("AlphaKeep   /   留白",Text("2.0.4   ·   Windows x64 本地版",17,true),Text("透明素材超分辨率与批量压缩。图像在本机处理，连接公开下载源时只请求组件文件。",14),Row(Btn("许可与来源",()=>Open(Path.Combine(Packages.Bin,"NOTICE.txt"))),Btn("检查本地安装包",LocalUpdate))));
    scroller.ScrollToTop();Refresh();
  }
  void Refresh(){

@@ -28,11 +28,15 @@ public partial class Studio {
           Line("命名规则",Field("template")),Text("{name} 原名  ·  {ext} 源格式  ·  {scale} 倍率  ·  {w} 宽  ·  {h} 高",12),
           Row(Check("clean","清理上次预览"),Check("keep_loaded","保留模型"),Check("oom_retry","显存不足自动降档")),
           Row(Check("prefetch","提前准备下一张图"),Check("keep_temp","保留中间文件")));
+       if(Str("backend")=="dat2"||Str("backend")=="realesrgan"||Str("backend")=="realesrgan"){
+           tiles.Children.Clear();tiles.Children.Add(Text("DAT2 · FP32 · 192 px 分块",13));
+           advanced.Children[0].Visibility=Visibility.Collapsed;
+       }
        var exp=new Expander{Header="高级设置   /   色彩、透明边缘、体积与命名",Content=advanced,IsExpanded=Flag("expanded")};
        exp.SetResourceReference(ForegroundProperty,"Ink");
        exp.Expanded+=(_,_)=>Put("expanded",true);exp.Collapsed+=(_,_)=>Put("expanded",false);
-       Fill(controls,Card("放大参数",Line("快速预设",Row(Preset("二次元立绘"),Preset("照片"),Preset("图标"),Preset("低显存"))),
-          Line("推理倍率",Row(Select("upscale","1=1 ×|2=2 ×|3=3 ×|4=4 ×"),Text("输出格式   ",13),Select("fmt",fmt))),
+       Fill(controls,Card("放大参数",Line("放大模型",Select("backend","vosr2=VOSR2|dat2=IllustrationJaNai V1 DAT2|realesrgan=Real-ESRGAN Anime|realesrgan=Real-ESRGAN Anime",()=>Navigate(0))),Line("快速预设",Row(Preset("二次元立绘"),Preset("照片"),Preset("图标"),Preset("低显存"))),
+          Line("推理倍率",Row(Str("backend")=="dat2"||Str("backend")=="realesrgan"||Str("backend")=="realesrgan"?(UIElement)Text("4 ×",14):Select("upscale","1=1 ×|2=2 ×|3=3 ×|4=4 ×"),Text("输出格式   ",13),Select("fmt",fmt))),
           Line("最终尺寸",fields),Line("显存模式",tiles),
           Line("透明裁剪",Row(Check("crop_alpha","仅推理有效区域"),Text("边距  ",13),Num("crop_margin"),Text("px",13))),
           Row(Check("preview","生成预览"),Check("force","覆盖已有输出",()=>{if(Flag("force")){Put("avoid",false);Navigate(0);}}))),Card("",exp));
@@ -95,7 +99,7 @@ public partial class Studio {
  async void StartJob(string action="",bool check=false){
     if(running||connecting||downloading)return;
     if(!ready){Connect();details.Text="引擎连接后请再次开始。";return;}
-    if(mode=="upscale"&&!check&&!Packages.List("models").All(x=>File.Exists(Path.Combine(Str("models"),x.name)))){
+    if(mode=="upscale"&&!check&&Str("backend")!="dat2"&&Str("backend")!="realesrgan"&&!Packages.List("models").All(x=>File.Exists(Path.Combine(Str("models"),x.name)))){
       status.Text="请先下载或导入模型";Navigate(3);return;}
     if(action==""&&!check&&(resume.Visibility==Visibility.Visible||retry.Visibility==Visibility.Visible)&&!testing&&
        MessageBox.Show("开始新任务会替换本模式的未完成记录，继续吗？","留白",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;

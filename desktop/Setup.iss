@@ -6,10 +6,10 @@
 #endif
 AppId={{{#AKId}}
 AppName=AlphaKeep
-AppVersion=2.0.3
-AppVerName=AlphaKeep 2.0.3
+AppVersion=2.0.4
+AppVerName=AlphaKeep 2.0.4
 AppPublisher=AlphaKeep
-VersionInfoVersion=2.0.3.0
+VersionInfoVersion=2.0.4.0
 DefaultDirName={localappdata}\Programs\AlphaKeep
 DefaultGroupName=AlphaKeep
 DisableProgramGroupPage=yes
@@ -23,7 +23,7 @@ OutputDir=build
 OutputBaseFilename=Smoke202
 #else
 OutputDir=dist
-OutputBaseFilename=AlphaKeep-2.0.3-Setup-x64
+OutputBaseFilename=AlphaKeep-2.0.4-Setup-x64
 #endif
 SetupIconFile=src\icon.ico
 UninstallDisplayIcon={app}\AlphaKeep.exe

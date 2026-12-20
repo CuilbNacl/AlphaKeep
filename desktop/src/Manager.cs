@@ -33,7 +33,7 @@ public partial class Studio {
     var models=Card("02    VOSR2   ·   5 个权重与配置文件",Text(Str("models")==""?"未配置  ·  下载约 6.5 GB":Str("models"),13),
        Row(Select("source","auto=自动切换|ms=优先 ModelScope|hf=优先 Hugging Face"),Btn("下载 / 修复",()=>Transfer("models"),true),Btn("导入模型",()=>Import("models")),Btn("检查完整性",()=>Transfer("verify"))),
        Text("按 SHA-256 校验，支持断点续传。修复写入组件目录，导入的外部模型保持原样。",12),
-       Row(Btn("打开模型目录",()=>Open(Str("models"))),Btn("移除托管模型",RemoveModels)));
+       Row(Btn("下载 DAT2",()=>Transfer("dat2"),true),Btn("下载 Real-ESRGAN Anime",()=>Transfer("realesrgan"),true)),Row(Btn("打开模型目录",()=>Open(Str("models"))),Btn("移除托管模型",RemoveModels)));
     var report=Card("组件状态",downloadLabel,downloadBar,transfer);
     Fill(content,location,report,runtime,models);
  }
@@ -59,7 +59,7 @@ public partial class Studio {
  async void Transfer(string kind,string? runtime=null,string? models=null,string? reuse=null){
     if(downloading||running||connecting){status.Text="请等待当前操作完成";return;}
     var root=Str("storage");var r=runtime??Str("runtime");var m=models??Str("models");
-    if(kind=="models")m=Path.Combine(root,"models");
+    if(kind=="models"||kind=="dat2"||kind=="realesrgan")m=Path.Combine(root,"models");
     var flavor=Str("flavor");
     bool reconnect=false;
     downloading=true;Refresh();status.Text="正在处理组件";downloadCancel=new();
@@ -77,9 +77,9 @@ public partial class Studio {
       if(kind is "both" or "probe"){
         downloadLabel.Text="正在验证运行环境…";result=await Packages.Probe(r,pkg.Token);
       }
-      if(kind is "both" or "verify" or "models"){
+      if(kind is "both" or "verify" or "models" or "dat2" or "realesrgan"){
         if(string.IsNullOrWhiteSpace(m))throw new Exception("请先导入模型");
-        await Task.Run(()=>pkg.Download("models",m,kind!="models"));
+        await Task.Run(()=>pkg.Download(kind=="dat2"?"dat2":kind=="realesrgan"?"realesrgan":"models",m,kind!="models"));
         Put("models",m);result+="   VOSR2 完整性校验通过";
       }
       if(reuse!=null){
@@ -87,7 +87,7 @@ public partial class Studio {
             if(Str(pair.Item1)==Path.Combine(root,pair.Item2))Put(pair.Item1,Path.Combine(reuse,pair.Item2));
          Put("storage",reuse);
       }
-      if(kind is "both" or "probe" or "runtime")Put("runtime",r);
+      if(kind is "both" or "probe" or "runtime")Put("runtime",r);if(kind=="dat2"||kind=="realesrgan")Put("models",m);
       Save();status.Text="组件已就绪";downloadText="已完成   "+result;
       reconnect=Str("runtime")!=""&&kind!="verify";
     }catch(OperationCanceledException){downloadText="已取消，重新下载可继续";status.Text="已取消";}

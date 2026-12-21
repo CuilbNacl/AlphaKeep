@@ -1,4 +1,4 @@
-AlphaKeep / 留白 2.0.4 - Local development build
+AlphaKeep / 留白 2.0.5 - Local development build
 https://github.com/CuilbNacl/AlphaKeep
 Source and attribution for VOSR2: engine/vosr2_standalone.py
 https://github.com/ylchen333/ComfyUI-VOSR2

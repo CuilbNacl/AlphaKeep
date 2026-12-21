@@ -22,12 +22,12 @@ public static class Maintenance {
    var win=new Window{Title="AlphaKeep · 卸载数据选项",Width=500,Height=365,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen};
    var box=new StackPanel{Margin=new Thickness(25)};
    var models=new CheckBox{Content="删除本应用下载的模型"};
-   var runtime=new CheckBox{Content="删除托管运行环境和对应下载缓存"};
+   var runtime=new CheckBox{Content="删除 AlphaKeep 自带 Python、PyTorch 和 CUDA 运行环境"};
    var config=new CheckBox{Content="删除设置、记录、日志和预览缓存"};
    var confirm=new Button{Content="删除勾选项并继续卸载",IsEnabled=false};
    var keep=new Button{Content="全部保留，继续卸载",IsDefault=true,IsCancel=true};
    box.Children.Add(new TextBlock{Text="默认只卸载主程序",FontWeight=FontWeights.SemiBold,FontSize=20,Margin=new Thickness(0,0,0,8)});
-   box.Children.Add(new TextBlock{Text="保留文件可供重装后复用。不会清理外部导入的环境、原图或成品。",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,10)});
+   box.Children.Add(new TextBlock{Text="只清理 AlphaKeep 自己登记的文件。系统已有 Python、CUDA、驱动和配置库不会被删除。",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,10)});
    foreach(var option in new[]{models,runtime,config}){
      void Update(object sender,RoutedEventArgs args)=>confirm.IsEnabled=models.IsChecked==true||runtime.IsChecked==true||config.IsChecked==true;
      option.Checked+=Update;option.Unchecked+=Update;

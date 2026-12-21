@@ -1,4 +1,4 @@
-[Setup]
+﻿[Setup]
 #ifdef Isolated
 #define AKId "1D755833-1427-46B4-9C23-385ACD122B52"
 #else
@@ -6,10 +6,10 @@
 #endif
 AppId={{{#AKId}}
 AppName=AlphaKeep
-AppVersion=2.0.4
-AppVerName=AlphaKeep 2.0.4
+AppVersion=2.0.5
+AppVerName=AlphaKeep 2.0.5
 AppPublisher=AlphaKeep
-VersionInfoVersion=2.0.4.0
+VersionInfoVersion=2.0.5.0
 DefaultDirName={localappdata}\Programs\AlphaKeep
 DefaultGroupName=AlphaKeep
 DisableProgramGroupPage=yes
@@ -23,7 +23,7 @@ OutputDir=build
 OutputBaseFilename=Smoke202
 #else
 OutputDir=dist
-OutputBaseFilename=AlphaKeep-2.0.4-Setup-x64
+OutputBaseFilename=AlphaKeep-2.0.5-Setup-x64
 #endif
 SetupIconFile=src\icon.ico
 UninstallDisplayIcon={app}\AlphaKeep.exe
@@ -53,7 +53,7 @@ var
 begin
   Result := False;
   if GetVersionNumbers(AddBackslash(Path) + 'AlphaKeep.exe', MS, LS) then
-    Result := (MS > $00020000) or ((MS = $00020000) and (LS > $00030000));
+    Result := (MS > $00020000) or ((MS = $00020000) and (LS > $00050000));
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

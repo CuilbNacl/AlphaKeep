@@ -6,6 +6,13 @@ public partial class Studio {
  CancellationTokenSource? downloadCancel;
  Packages? manager;
  string ManagedModels=>Path.Combine(Str("storage"),"models");
+ string CudaStatus(){
+    try{
+      var si=new ProcessStartInfo("nvidia-smi"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,ArgumentList={"--query-gpu=name,driver_version","--format=csv,noheader,nounits"}};
+      using var p=Process.Start(si)!;var text=p.StandardOutput.ReadToEnd().Trim();p.WaitForExit(3000);
+      return p.ExitCode==0&&!string.IsNullOrWhiteSpace(text)?"检测到 NVIDIA CUDA 驱动 · "+text:"未检测到可用 NVIDIA CUDA 驱动";
+    }catch{return "未检测到可用 NVIDIA CUDA 驱动";}
+ }
  string Capacity(){
     try{var drive=new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Str("storage")))!);return $"{drive.Name}   可用 {drive.AvailableFreeSpace/1073741824d:F1} GB";}
     catch{return "请选择可写入的本地目录";}
@@ -27,9 +34,10 @@ public partial class Studio {
     var location=Card("组件存储位置",storage,capacity,Row(select,Btn("打开目录",()=>{Directory.CreateDirectory(root);Open(root);}),Btn("导入旧版目录",()=>Import("both"))),
        Row(Btn("复用 2.0 数据目录",Reuse),Text("选择含 models 和 runtime 的文件夹，免重复下载。",13)),
        Text("首次使用可选择旧版发布包，直接复用 python 和 models。更改位置只影响后续下载。",13));
-    var runtime=Card("01    推理运行环境",Text(Str("runtime")==""?"未配置  ·  内置 Python 3.11 + PyTorch 2.11":Str("runtime"),13),
+    var cuda=Text(CudaStatus(),13);
+    var runtime=Card("01    推理运行环境",cuda,Text(Str("runtime")==""?"未配置  ·  内置 Python 3.11 + PyTorch 2.11":Str("runtime"),13),
        Row(Select("flavor","cu128=NVIDIA · CUDA 12.8|cpu=CPU 兼容版"),Btn("下载安装",()=>Transfer("runtime"),true),Btn("导入环境",()=>Import("runtime")),Btn("自检",()=>Transfer("probe"))),
-       Text("CUDA 版下载约 2.6 GB，CPU 版约 149 MB。需要与硬件匹配的显卡驱动。",12));
+       Text("检测到驱动时优先使用 CUDA。未检测到时请安装 NVIDIA 驱动，或选择 CPU 兼容环境。应用只管理自己下载的 Python、PyTorch 和运行库。",12));
     var models=Card("02    VOSR2   ·   5 个权重与配置文件",Text(Str("models")==""?"未配置  ·  下载约 6.5 GB":Str("models"),13),
        Row(Select("source","auto=自动切换|ms=优先 ModelScope|hf=优先 Hugging Face"),Btn("下载 / 修复",()=>Transfer("models"),true),Btn("导入模型",()=>Import("models")),Btn("检查完整性",()=>Transfer("verify"))),
        Text("按 SHA-256 校验，支持断点续传。修复写入组件目录，导入的外部模型保持原样。",12),
@@ -69,6 +77,10 @@ public partial class Studio {
     var pkg=manager;
     try{
       if(kind=="models"||kind=="runtime"){ready=false;bridge.Dispose();engine.Text="正在安装…";}
+      if(kind=="runtime"&&flavor=="cu128"&&CudaStatus().StartsWith("未检测到")){
+        MessageBox.Show("未检测到可用 NVIDIA CUDA 驱动。请先安装或更新显卡驱动，再安装 CUDA 运行环境。","AlphaKeep",MessageBoxButton.OK,MessageBoxImage.Information);
+        return;
+      }
       string result="";
       if(kind=="runtime"){
         r=await Task.Run(()=>pkg.Install(root,flavor));
@@ -130,7 +142,7 @@ public partial class Studio {
     var d=new OpenFileDialog{Filter="AlphaKeep 安装程序|AlphaKeep*Setup*.exe"};
     if(d.ShowDialog()==true){
        var info=FileVersionInfo.GetVersionInfo(d.FileName);
-       MessageBox.Show("当前版本 2.0.3\n安装包版本 "+info.FileVersion+"\n本地测试版未开启在线更新。请退出后手动运行可信的更新包。");
+       MessageBox.Show("当前版本 2.0.5\n安装包版本 "+info.FileVersion+"\n本地测试版未开启在线更新。请退出后手动运行可信的更新包。");
     }
  }
 }

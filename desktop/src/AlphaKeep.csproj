@@ -7,7 +7,7 @@
   <RuntimeFrameworkVersion>8.0.12</RuntimeFrameworkVersion>
   <SelfContained>true</SelfContained>
   <NuGetAudit>false</NuGetAudit>
-  <Version>2.0.4</Version><Company>AlphaKeep</Company>
+  <Version>2.0.5</Version><Company>AlphaKeep</Company>
   <Nullable>enable</Nullable>
   <ApplicationIcon>icon.ico</ApplicationIcon>
   <DebugType>none</DebugType>

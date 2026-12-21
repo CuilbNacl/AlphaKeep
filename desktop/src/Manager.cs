@@ -23,10 +23,10 @@ public partial class Studio {
         if(downloading||running)return;
         var path=Browse(root);if(path==null)return;
         var dest=Path.GetFileName(path).Equals("AlphaKeepData",StringComparison.OrdinalIgnoreCase)?path:Path.Combine(path,"AlphaKeepData");
-        if(Str("in")==Path.Combine(root,"input"))Put("in",Path.Combine(dest,"input"));
-        if(Str("out")==Path.Combine(root,"output"))Put("out",Path.Combine(dest,"output"));
-        if(Str("c_in")==Path.Combine(root,"output"))Put("c_in",Path.Combine(dest,"output"));
-        if(Str("c_out")==Path.Combine(root,"compressed"))Put("c_out",Path.Combine(dest,"compressed"));
+        if(Str("in")==Path.Combine(root,"upscale_input"))Put("in",Path.Combine(dest,"upscale_input"));
+        if(Str("out")==Path.Combine(root,"upscale_output"))Put("out",Path.Combine(dest,"upscale_output"));
+        if(Str("c_in")==Path.Combine(root,"compress_input"))Put("c_in",Path.Combine(dest,"compress_input"));
+        if(Str("c_out")==Path.Combine(root,"compress_output"))Put("c_out",Path.Combine(dest,"compress_output"));
         Put("storage",dest);Navigate(3);
     });
     downloadLabel.Text=downloadText;
@@ -95,7 +95,7 @@ public partial class Studio {
         Put("models",m);result+="   VOSR2 完整性校验通过";
       }
       if(reuse!=null){
-         foreach(var pair in new[]{("in","input"),("out","output"),("c_in","output"),("c_out","compressed")})
+         foreach(var pair in new[]{("in","upscale_input"),("out","upscale_output"),("c_in","compress_input"),("c_out","compress_output")})
             if(Str(pair.Item1)==Path.Combine(root,pair.Item2))Put(pair.Item1,Path.Combine(reuse,pair.Item2));
          Put("storage",reuse);
       }
@@ -142,7 +142,7 @@ public partial class Studio {
     var d=new OpenFileDialog{Filter="AlphaKeep 安装程序|AlphaKeep*Setup*.exe"};
     if(d.ShowDialog()==true){
        var info=FileVersionInfo.GetVersionInfo(d.FileName);
-       MessageBox.Show("当前版本 2.0.5\n安装包版本 "+info.FileVersion+"\n本地测试版未开启在线更新。请退出后手动运行可信的更新包。");
+       MessageBox.Show("当前版本 2.0.6\n安装包版本 "+info.FileVersion+"\n本地测试版未开启在线更新。请退出后手动运行可信的更新包。");
     }
  }
 }

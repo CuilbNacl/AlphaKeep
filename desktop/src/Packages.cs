@@ -16,7 +16,7 @@ using System.Net.Http.Headers;
 namespace AlphaKeep;
 public record Part(string name,long size,string hash,string[] urls);
 public class Packages {
- public static readonly string Bin=AppContext.BaseDirectory;
+ public static readonly string Bin=Directory.Exists(Path.Combine(AppContext.BaseDirectory,"app"))?Path.Combine(AppContext.BaseDirectory,"app"):AppContext.BaseDirectory;
  public static Part[] List(string id)=>JsonSerializer.Deserialize<Part[]>(File.ReadAllText(Path.Combine(Bin,id+".json")))!;
  static readonly HttpClient http=new(){Timeout=TimeSpan.FromMinutes(3)};
  public Action<string,double> Report=(_,_)=>{};

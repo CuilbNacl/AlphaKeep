@@ -6,10 +6,10 @@
 #endif
 AppId={{{#AKId}}
 AppName=AlphaKeep
-AppVersion=2.0.5
-AppVerName=AlphaKeep 2.0.5
+AppVersion=2.0.6
+AppVerName=AlphaKeep 2.0.6
 AppPublisher=AlphaKeep
-VersionInfoVersion=2.0.5.0
+VersionInfoVersion=2.0.6.0
 DefaultDirName={localappdata}\Programs\AlphaKeep
 DefaultGroupName=AlphaKeep
 DisableProgramGroupPage=yes
@@ -23,7 +23,7 @@ OutputDir=build
 OutputBaseFilename=Smoke202
 #else
 OutputDir=dist
-OutputBaseFilename=AlphaKeep-2.0.5-Setup-x64
+OutputBaseFilename=AlphaKeep-2.0.6-Setup-x64
 #endif
 SetupIconFile=src\icon.ico
 UninstallDisplayIcon={app}\AlphaKeep.exe
@@ -38,7 +38,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 [Files]
-Source: "build\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "build\app\AlphaKeep.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "build\app\*"; DestDir: "{app}\app"; Excludes: "AlphaKeep.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
 #ifndef Isolated
 [Icons]
 Name: "{group}\AlphaKeep"; Filename: "{app}\AlphaKeep.exe"; WorkingDir: "{app}"
@@ -53,7 +54,7 @@ var
 begin
   Result := False;
   if GetVersionNumbers(AddBackslash(Path) + 'AlphaKeep.exe', MS, LS) then
-    Result := (MS > $00020000) or ((MS = $00020000) and (LS > $00050000));
+    Result := (MS > $00020000) or ((MS = $00020000) and (LS > $00060000));
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

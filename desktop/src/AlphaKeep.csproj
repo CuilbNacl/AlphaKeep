@@ -6,14 +6,17 @@
   <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   <RuntimeFrameworkVersion>8.0.12</RuntimeFrameworkVersion>
   <SelfContained>true</SelfContained>
+  <PublishSingleFile>true</PublishSingleFile>
+  <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
   <NuGetAudit>false</NuGetAudit>
-  <Version>2.0.5</Version><Company>AlphaKeep</Company>
+  <Version>2.0.6</Version><Company>AlphaKeep</Company>
   <Nullable>enable</Nullable>
   <ApplicationIcon>icon.ico</ApplicationIcon>
   <DebugType>none</DebugType>
  </PropertyGroup>
  <ItemGroup>
-  <Content Include="engine\**\*.py;*.json;*.inventory.gz;icon.ico;NOTICE.txt;LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>
+  <Content Include="engine\**\*.py;*.json;*.inventory.gz;icon.ico;NOTICE.txt;LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true"/>
  </ItemGroup>
 </Project>
 

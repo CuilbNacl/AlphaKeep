@@ -142,7 +142,7 @@ public partial class Studio {
     var d=new OpenFileDialog{Filter="AlphaKeep 安装程序|AlphaKeep*Setup*.exe"};
     if(d.ShowDialog()==true){
        var info=FileVersionInfo.GetVersionInfo(d.FileName);
-       MessageBox.Show("当前版本 2.0.6\n安装包版本 "+info.FileVersion+"\n本地测试版未开启在线更新。请退出后手动运行可信的更新包。");
+       MessageBox.Show("当前版本 2.0.7\n安装包版本 "+info.FileVersion+"\n本地测试版未开启在线更新。请退出后手动运行可信的更新包。");
     }
  }
 }

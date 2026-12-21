@@ -212,7 +212,7 @@ public partial class Studio:Window {
    if(index==3)Manager();
    if(index==4)Fill(content,Card("设备",Text(device==""?"连接推理引擎后查看设备":device,18,true),Check("monitor","在工作区显示实时资源"),meter,Text("每两秒刷新整机显存和物理内存占用。",13)));
    if(index==5)Preferences();
-   if(index==6)Fill(content,Card("AlphaKeep   /   留白",Text("2.0.6   ·   Windows x64 本地版",17,true),Text("透明素材超分辨率与批量压缩。图像在本机处理，连接公开下载源时只请求组件文件。",14),Row(Btn("许可与来源",()=>Open(Path.Combine(Packages.Bin,"NOTICE.txt"))),Btn("检查本地安装包",LocalUpdate))));
+   if(index==6)Fill(content,Card("AlphaKeep   /   留白",Text("2.0.7   ·   Windows x64 本地版",17,true),Text("透明素材超分辨率与批量压缩。图像在本机处理，连接公开下载源时只请求组件文件。",14),Row(Btn("许可与来源",()=>Open(Path.Combine(Packages.Bin,"NOTICE.txt"))),Btn("检查本地安装包",LocalUpdate))));
    scroller.ScrollToTop();Refresh();
  }
  void Refresh(){

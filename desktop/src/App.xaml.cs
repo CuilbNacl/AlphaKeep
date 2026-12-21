@@ -22,7 +22,7 @@ public partial class App:Application {
  }
  void RunCli(string[] args){
     try{
-      var home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AlphaKeep");
+      var home=Maintenance.Home;
       var cfg=JsonNode.Parse(File.ReadAllText(Path.Combine(home,"settings.json")))!;
       var si=new ProcessStartInfo(Path.Combine(cfg["runtime"]!.ToString(),"python.exe")){UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8,CreateNoWindow=true};
       foreach(var arg in new[]{"-IB","-X","utf8",Path.Combine(Packages.Bin,"engine","cli.py"),home}.Concat(args))si.ArgumentList.Add(arg);

@@ -6,10 +6,10 @@
 #endif
 AppId={{{#AKId}}
 AppName=AlphaKeep
-AppVersion=2.0.6
-AppVerName=AlphaKeep 2.0.6
+AppVersion=2.0.7
+AppVerName=AlphaKeep 2.0.7
 AppPublisher=AlphaKeep
-VersionInfoVersion=2.0.6.0
+VersionInfoVersion=2.0.7.0
 DefaultDirName={localappdata}\Programs\AlphaKeep
 DefaultGroupName=AlphaKeep
 DisableProgramGroupPage=yes
@@ -23,7 +23,7 @@ OutputDir=build
 OutputBaseFilename=Smoke202
 #else
 OutputDir=dist
-OutputBaseFilename=AlphaKeep-2.0.6-Setup-x64
+OutputBaseFilename=AlphaKeep-2.0.7-Setup-x64
 #endif
 SetupIconFile=src\icon.ico
 UninstallDisplayIcon={app}\AlphaKeep.exe
@@ -54,7 +54,7 @@ var
 begin
   Result := False;
   if GetVersionNumbers(AddBackslash(Path) + 'AlphaKeep.exe', MS, LS) then
-    Result := (MS > $00020000) or ((MS = $00020000) and (LS > $00060000));
+    Result := (MS > $00020000) or ((MS = $00020000) and (LS > $00070000));
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -70,14 +70,40 @@ begin
   end;
 end;
 
+procedure CleanEmptyDir(Path: String);
+begin
+  if DirExists(Path) then
+    RemoveDir(Path);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   ExitCode: Integer;
+  TempDir, NetCache, LocalData: String;
 begin
   if CurUninstallStep = usUninstall then
   begin
     if not UninstallSilent then
       Exec(ExpandConstant('{app}\AlphaKeep.exe'), '--maintenance',
            ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode);
+  end
+  else if CurUninstallStep = usPostUninstall then
+  begin
+    NetCache := ExpandConstant('{localappdata}\Temp\.net\AlphaKeep');
+    if DirExists(NetCache) then
+      DelTree(NetCache, True, True, True);
+    TempDir := GetEnv('TEMP');
+    if TempDir <> '' then
+    begin
+      NetCache := AddBackslash(TempDir) + '.net\AlphaKeep';
+      if DirExists(NetCache) then
+        DelTree(NetCache, True, True, True);
+    end;
+    CleanEmptyDir(ExpandConstant('{app}\data'));
+    CleanEmptyDir(ExpandConstant('{app}\app'));
+    CleanEmptyDir(ExpandConstant('{app}'));
+    LocalData := ExpandConstant('{localappdata}\AlphaKeep');
+    CleanEmptyDir(AddBackslash(LocalData) + 'data');
+    CleanEmptyDir(LocalData);
   end;
 end;

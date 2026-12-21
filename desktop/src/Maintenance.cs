@@ -1,6 +1,7 @@
 namespace AlphaKeep;
 public static class Maintenance {
- public static string Home {get;internal set;}=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AlphaKeep");
+ public static string Home {get;internal set;}=Path.Combine(AppContext.BaseDirectory,"data");
+ static string LegacyHome=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AlphaKeep");
  public static string OwnerFile=>Path.Combine(Home,"managed.json");
  static JsonObject Read()=>File.Exists(OwnerFile)?JsonNode.Parse(File.ReadAllText(OwnerFile))!.AsObject():new JsonObject();
  static void Save(JsonObject owners){
@@ -18,18 +19,28 @@ public static class Maintenance {
  static bool Under(string file,string folder)=>file.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder))+"\\",StringComparison.OrdinalIgnoreCase);
  public static bool Owns(string path)=>Read().Any(e=>e.Value?.ToString()=="models"&&e.Key.Equals(Path.GetFullPath(path),StringComparison.OrdinalIgnoreCase)||e.Value!.ToString().StartsWith("model:")&&Under(e.Key,path));
  public static void Show(){
-   if(!Directory.Exists(Home))return;
-   var win=new Window{Title="AlphaKeep · 卸载数据选项",Width=500,Height=365,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen};
-   var box=new StackPanel{Margin=new Thickness(25)};
-   var models=new CheckBox{Content="删除本应用下载的模型"};
+   if(!Directory.Exists(Home)&&!Directory.Exists(LegacyHome))return;
+   var win=new Window{Title="AlphaKeep · 卸载数据选项",Width=540,MinHeight=420,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen};
+   var box=new StackPanel{Margin=new Thickness(25,22,25,26)};
+   var models=new CheckBox{Content="删除本应用下载的模型（VOSR2 / DAT2 / Real-ESRGAN）"};
    var runtime=new CheckBox{Content="删除 AlphaKeep 自带 Python、PyTorch 和 CUDA 运行环境"};
-   var config=new CheckBox{Content="删除设置、记录、日志和预览缓存"};
-   var confirm=new Button{Content="删除勾选项并继续卸载",IsEnabled=false};
-   var keep=new Button{Content="全部保留，继续卸载",IsDefault=true,IsCancel=true};
+   var config=new CheckBox{Content="删除设置、记录、日志和预览缓存（data 目录）"};
+   var selectAll=new CheckBox{Content="全选以上三项（彻底清理，不留残留）",FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,4,0,6)};
+   var confirm=new Button{Content="删除勾选项并继续卸载",IsEnabled=false,Margin=new Thickness(0,8,0,2)};
+   var keep=new Button{Content="全部保留，继续卸载",IsDefault=true,IsCancel=true,Margin=new Thickness(0,12,0,0)};
    box.Children.Add(new TextBlock{Text="默认只卸载主程序",FontWeight=FontWeights.SemiBold,FontSize=20,Margin=new Thickness(0,0,0,8)});
-   box.Children.Add(new TextBlock{Text="只清理 AlphaKeep 自己登记的文件。系统已有 Python、CUDA、驱动和配置库不会被删除。",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,10)});
+   box.Children.Add(new TextBlock{Text="只清理 AlphaKeep 自己登记的文件。系统已有 Python、CUDA、驱动和用户图片不会被删除。\n数据目录："+Home,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,10)});
+   bool syncing=false;
+   void RefreshButtons()=>confirm.IsEnabled=models.IsChecked==true||runtime.IsChecked==true||config.IsChecked==true;
+   selectAll.Checked+=(_,_)=>{if(syncing)return;syncing=true;models.IsChecked=runtime.IsChecked=config.IsChecked=true;syncing=false;RefreshButtons();};
+   selectAll.Unchecked+=(_,_)=>{if(syncing)return;syncing=true;models.IsChecked=runtime.IsChecked=config.IsChecked=false;syncing=false;RefreshButtons();};
+   box.Children.Add(selectAll);
    foreach(var option in new[]{models,runtime,config}){
-     void Update(object sender,RoutedEventArgs args)=>confirm.IsEnabled=models.IsChecked==true||runtime.IsChecked==true||config.IsChecked==true;
+     void Update(object sender,RoutedEventArgs args){
+       if(syncing)return;
+       syncing=true;selectAll.IsChecked=models.IsChecked==true&&runtime.IsChecked==true&&config.IsChecked==true;syncing=false;
+       RefreshButtons();
+     }
      option.Checked+=Update;option.Unchecked+=Update;
      box.Children.Add(option);
    }
@@ -74,7 +85,7 @@ public static class Maintenance {
        for(var dir=Path.GetDirectoryName(file)!;Under(dir,root);dir=Path.GetDirectoryName(dir)!)dirs.Add(dir);
        dirs.Add(root);
     }
-    var parts=Packages.List("models");
+    var parts=Packages.List("models").Concat(Packages.List("dat2")).Concat(Packages.List("realesrgan")).ToArray();
     var packages=Packages.List("cpu").Concat(Packages.List("cu128")).ToArray();
     foreach(var entry in owners.ToArray()){
        var key=entry.Key;var type=entry.Value!.ToString();
@@ -84,7 +95,8 @@ public static class Maintenance {
           foreach(var part in parts)PartFile(key,part,false);
        }else if((models&&type.StartsWith("model:"))||(runtime&&type.StartsWith("package:"))){
           var model=type.StartsWith("model:");
-          var part=(model?parts:packages).FirstOrDefault(p=>p.name==type.Split(':',2)[1]);
+          var name=type.Split(':',2)[1];
+          var part=(model?parts:packages).FirstOrDefault(p=>p.name==name);
           if(part==null)continue;
           var root=key;
           foreach(var _ in part.name.Split('/','\\'))root=Path.GetDirectoryName(root)!;
@@ -103,7 +115,7 @@ public static class Maintenance {
              Remove(marker);dirs.Add(key);
           }
           var cache=Path.Combine(dir.Parent.FullName,"packages");
-          foreach(var part in Packages.List(type))PartFile(cache,part,false);
+          foreach(var part in Packages.List(type))PartFile(cache,part,true);
        }else continue;
        owners.Remove(key);
     }
@@ -123,6 +135,10 @@ public static class Maintenance {
           dirs.Add(root);
        }
        dirs.Add(Home);
+       if(only==null&&!Path.GetFullPath(Home).Equals(Path.GetFullPath(LegacyHome),StringComparison.OrdinalIgnoreCase)){
+          dirs.Add(Path.Combine(LegacyHome,"data"));
+          dirs.Add(LegacyHome);
+       }
     }
     foreach(var path in dirs.OrderByDescending(d=>d.Length))
        if(Directory.Exists(path)&&Safe(Path.Combine(path,"check"))&&!Directory.EnumerateFileSystemEntries(path).Any())Directory.Delete(path);

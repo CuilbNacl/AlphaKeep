@@ -57,7 +57,7 @@ public class Packages {
     if(verify)throw new InvalidDataException("缺失或校验不通过："+part.name);
     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
     var tmp=path+".part";
-    if(!File.Exists(path))Register?.Invoke(dir,id=="models"?"model:"+part.name:"package:"+part.name);
+    if(!File.Exists(path))Register?.Invoke(dir,(id is "models" or "dat2" or "realesrgan"?"model:":"package:")+part.name);
     for(int n=0;n<4;n++){
       await Wait();
       try{
